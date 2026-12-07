@@ -1,3 +1,4 @@
+use laravel::mail::Address;
 use laravel::model::model;
 use laravel::time::Timestamp;
 
@@ -16,5 +17,11 @@ pub struct Persona {
 impl Persona {
     pub fn nombre_completo(&self) -> String {
         format!("{} {}", self.nombre, self.apellidos)
+    }
+}
+
+impl From<&Persona> for Address {
+    fn from(persona: &Persona) -> Self {
+        Address::new(&persona.email).with_name(persona.nombre_completo())
     }
 }

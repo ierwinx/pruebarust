@@ -6,9 +6,10 @@ import type { Alumno } from '@/types';
 
 interface Props {
     alumno: (Alumno & { fecha_nacimiento: string }) | null;
+    observaciones: string | null;
 }
 
-export default function AlumnoForm({ alumno }: Props) {
+export default function AlumnoForm({ alumno, observaciones }: Props) {
     const title = alumno ? 'Editar alumno' : 'Nuevo alumno';
 
     return (
@@ -79,6 +80,17 @@ export default function AlumnoForm({ alumno }: Props) {
                                     ))}
                                 </select>
                             </Field>
+                            <Field label="Notas médicas (alergias, padecimientos)" error={errors.observaciones}>
+                                <textarea
+                                    className="input textarea"
+                                    name="observaciones"
+                                    maxLength={2000}
+                                    defaultValue={observaciones ?? ''}
+                                />
+                            </Field>
+                            <p className="subtitle form-wide">
+                                Se guardan cifradas y solo las ven Dirección y los docentes del grupo.
+                            </p>
                             <div className="form-actions">
                                 <button type="submit" className="btn btn-primary" disabled={processing}>
                                     Guardar

@@ -4,6 +4,9 @@ on:
     push:
         branches: [main, master, 0.x]
     pull_request:
+    schedule:
+        # New advisories appear without any change to the code, so audit weekly too...
+        - cron: '0 6 * * 1'
 
 permissions:
     contents: read
@@ -54,6 +57,28 @@ jobs:
 
             - name: Test
               run: cargo test
+
+    audit:
+        name: Dependency audit
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: taiki-e/install-action@v2
+              with:
+                  tool: cargo-audit
+
+            # Known vulnerabilities in Cargo.lock (RustSec advisory database)...
+            - name: Audit Rust crates
+              run: cargo audit --deny warnings
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Audit npm packages
+              run: npm audit --audit-level=high
 
     frontend:
         name: Frontend

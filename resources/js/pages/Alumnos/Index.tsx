@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 
-import DeleteButton from '@/components/DeleteButton';
+import ConfirmDeleteButton from '@/components/ConfirmDeleteButton';
 import ExamStatus from '@/components/ExamStatus';
 import Field from '@/components/Field';
 import { grade } from '@/format';
@@ -127,9 +127,10 @@ export default function Index({ alumnos, filtros, resumen }: Props) {
                                                     <Link href={`/alumnos/${alumno.id}/edit`} className="btn btn-sm">
                                                         Editar
                                                     </Link>
-                                                    <DeleteButton
+                                                    <ConfirmDeleteButton
                                                         href={`/alumnos/${alumno.id}`}
-                                                        message="¿Eliminar este alumno y sus calificaciones?"
+                                                        title={`¿Eliminar a ${alumno.nombre} ${alumno.apellidos}?`}
+                                                        message="También se borrarán sus calificaciones. Escribe tu contraseña para confirmar."
                                                     />
                                                 </>
                                             )}

@@ -15,3 +15,9 @@
 # Local environment
 .env
 /.cargo/config.local.toml
+
+# Self-signed HTTPS certificate generated on first start
+/storage/certs
+
+# macOS Finder metadata
+.DS_Store

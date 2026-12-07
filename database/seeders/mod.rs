@@ -3,7 +3,7 @@ use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::time::civil::date;
 
-use crate::models::{Alumno, Calificacion, MATERIAS, Persona, Rol, User};
+use crate::models::{Alumno, Asignacion, Calificacion, MATERIAS, Persona, Rol, User};
 
 // The data is deterministic so the Go, Rust and Django apps show the same rows.
 const NOMBRES: [&str; 12] = [
@@ -48,23 +48,26 @@ async fn users() -> laravel::Result<()> {
             "admin",
             "Admin123!",
             Rol::Editor,
-            "Ana",
-            "Martínez López",
-            "ana@escuela.test",
-            "Directora",
+            ("Ana", "Martínez López", "ana@escuela.test", "Directora"),
+            &[][..],
         ),
         (
-            "consulta",
-            "Consulta123!",
-            Rol::Consulta,
-            "Carlos",
-            "Ramírez Soto",
-            "carlos@escuela.test",
-            "Docente",
+            "docente",
+            "Docente123!",
+            Rol::Docente,
+            ("Carlos", "Ramírez Soto", "carlos@escuela.test", "Docente"),
+            &[(1, "A"), (2, "B"), (3, "C")][..],
+        ),
+        (
+            "docente2",
+            "Docente123!",
+            Rol::Docente,
+            ("Laura", "Méndez Ruiz", "laura@escuela.test", "Docente"),
+            &[(4, "A"), (5, "B"), (6, "C")][..],
         ),
     ];
 
-    for (username, password, rol, nombre, apellidos, email, puesto) in cuentas {
+    for (username, password, rol, (nombre, apellidos, email, puesto), grupos) in cuentas {
         let user = create!(User {
             username: username,
             password: password,
@@ -80,6 +83,15 @@ async fn users() -> laravel::Result<()> {
             puesto: puesto,
         })
         .await?;
+
+        for &(grado, grupo) in grupos {
+            create!(Asignacion {
+                user_id: user.id,
+                grado: grado,
+                grupo: grupo,
+            })
+            .await?;
+        }
     }
 
     Ok(())

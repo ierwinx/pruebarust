@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 
+import CopyButton from '@/components/CopyButton';
 import DeleteButton from '@/components/DeleteButton';
 import ExamStatus from '@/components/ExamStatus';
 import { date, grade } from '@/format';
@@ -9,9 +10,11 @@ import type { AlumnoResumen, Calificacion, SharedProps } from '@/types';
 interface Props {
     alumno: AlumnoResumen & { fecha_nacimiento: string };
     calificaciones: Calificacion[];
+    observaciones: string | null;
+    boleta: string;
 }
 
-export default function Show({ alumno, calificaciones }: Props) {
+export default function Show({ alumno, calificaciones, observaciones, boleta }: Props) {
     const canManage = usePage<SharedProps>().props.auth?.gestionar ?? false;
     const name = `${alumno.nombre} ${alumno.apellidos}`;
 
@@ -25,16 +28,20 @@ export default function Show({ alumno, calificaciones }: Props) {
                     <h1 className="title">{name}</h1>
                     <p className="subtitle">{`Matrícula ${alumno.matricula}`}</p>
                 </div>
-                {canManage && (
-                    <div className="actions">
+                <div className="actions">
+                    {canManage && (
                         <Link href={`/alumnos/${alumno.id}/edit`} className="btn">
                             Editar alumno
                         </Link>
-                        <Link href={`/alumnos/${alumno.id}/calificaciones/create`} className="btn btn-primary">
-                            Agregar calificación
-                        </Link>
-                    </div>
-                )}
+                    )}
+                    <a href={boleta} className="btn" target="_blank" rel="noopener noreferrer">
+                        Boleta PDF
+                    </a>
+                    <CopyButton value={boleta} label="Copiar enlace para la familia" />
+                    <Link href={`/alumnos/${alumno.id}/calificaciones/create`} className="btn btn-primary">
+                        Agregar calificación
+                    </Link>
+                </div>
             </div>
 
             <div className="card details">
@@ -58,6 +65,13 @@ export default function Show({ alumno, calificaciones }: Props) {
                 </div>
             </div>
 
+            {observaciones && (
+                <div className="card">
+                    <div className="stat-label">Notas médicas</div>
+                    <p className="notes">{observaciones}</p>
+                </div>
+            )}
+
             <div className="card">
                 <div className="tbl-wrap">
                     <table className="tbl">
@@ -68,7 +82,7 @@ export default function Show({ alumno, calificaciones }: Props) {
                                 <th>Examen</th>
                                 <th>Fecha</th>
                                 <th>Calificación</th>
-                                {canManage && <th className="cell-actions">Acciones</th>}
+                                <th className="cell-actions">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -85,19 +99,17 @@ export default function Show({ alumno, calificaciones }: Props) {
                                     </td>
                                     <td>{date(item.fecha_examen)}</td>
                                     <td>{grade(item.calificacion)}</td>
-                                    {canManage && (
-                                        <td className="cell-actions">
-                                            <div className="actions">
-                                                <Link href={`/calificaciones/${item.id}/edit`} className="btn btn-sm">
-                                                    Editar
-                                                </Link>
-                                                <DeleteButton
-                                                    href={`/calificaciones/${item.id}`}
-                                                    message="¿Eliminar esta calificación?"
-                                                />
-                                            </div>
-                                        </td>
-                                    )}
+                                    <td className="cell-actions">
+                                        <div className="actions">
+                                            <Link href={`/calificaciones/${item.id}/edit`} className="btn btn-sm">
+                                                Editar
+                                            </Link>
+                                            <DeleteButton
+                                                href={`/calificaciones/${item.id}`}
+                                                message="¿Eliminar esta calificación?"
+                                            />
+                                        </div>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

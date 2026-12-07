@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
+use crate::events::LoginFallido;
 use crate::http::handlers::alumnos;
 use crate::models::User;
 
@@ -33,6 +34,12 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     let Some(user) = auth.validate(&login.username, &login.password).await? else {
         rate_limit::hit(&key, limit).await?;
+        LoginFallido {
+            username: login.username.clone(),
+            ip: login.request().ip().to_string(),
+        }
+        .dispatch()
+        .await?;
 
         invalid!(username => "Usuario o contraseña incorrectos.");
     };

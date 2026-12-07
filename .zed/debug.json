@@ -1,0 +1,30 @@
+[
+  {
+    "label": "Rust - Servidor HTTPS (443)",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": {
+      "command": "cargo",
+      "args": ["build"],
+      "env": { "CARGO_PROFILE_DEV_DEBUG": "true" }
+    },
+    "program": "$ZED_WORKTREE_ROOT/target/debug/pruebarust",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": [],
+    "env": { "RUST_BACKTRACE": "1" }
+  },
+  {
+    "label": "Rust - Worker de colas",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": {
+      "command": "cargo",
+      "args": ["build"],
+      "env": { "CARGO_PROFILE_DEV_DEBUG": "true" }
+    },
+    "program": "$ZED_WORKTREE_ROOT/target/debug/pruebarust",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": ["queue:work"],
+    "env": { "RUST_BACKTRACE": "1" }
+  }
+]

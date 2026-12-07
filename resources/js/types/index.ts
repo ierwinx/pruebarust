@@ -2,6 +2,7 @@ export interface SharedProps {
     auth?: {
         user: { nombre: string; rol: string } | null;
         gestionar: boolean;
+        bitacora: boolean;
     };
     [key: string]: unknown;
 }
@@ -28,4 +29,13 @@ export interface Calificacion {
     presento_examen: boolean;
     fecha_examen: string | null;
     calificacion: number | string | null;
+}
+
+export interface Pagina<T> {
+    data: T[];
+    from: number | null;
+    to: number | null;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 }

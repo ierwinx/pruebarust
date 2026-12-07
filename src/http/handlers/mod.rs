@@ -1,3 +1,10 @@
 pub mod alumnos;
-pub mod calificaciones;
+pub mod api;
+pub mod bitacora;
+pub mod boletas;
+pub mod cuenta;
+pub mod dispositivos;
+pub mod password;
+pub mod password_resets;
 pub mod sessions;
+pub mod token;

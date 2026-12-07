@@ -2,7 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
-use crate::models::{AlumnoPolicy, User};
+use crate::models::{AlumnoPolicy, BitacoraPolicy, User};
 
 pub struct HandleInertiaRequests;
 
@@ -16,9 +16,10 @@ impl inertia::Middleware for HandleInertiaRequests {
                 json!({
                     "user": { "nombre": nombre, "rol": user.rol.label() },
                     "gestionar": user.can(AlumnoPolicy::manage, ()).await?,
+                    "bitacora": user.can(BitacoraPolicy::view_any, ()).await?,
                 })
             }
-            None => json!({ "user": null, "gestionar": false }),
+            None => json!({ "user": null, "gestionar": false, "bitacora": false }),
         };
 
         Ok(props! {

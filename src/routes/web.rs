@@ -1,9 +1,11 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, ValidateSignature};
 use laravel::prelude::*;
 use laravel::routing::resource;
 
-use crate::http::handlers::{alumnos, calificaciones, sessions};
+use crate::http::handlers::{
+    alumnos, bitacora, boletas, cuenta, dispositivos, password, password_resets, sessions, token,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", async || Redirect::to("/alumnos"));
@@ -11,18 +13,31 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
+
+        route.get("/forgot-password", password_resets::create);
+        route.post("/forgot-password", password_resets::store);
+        route.get("/reset-password/{token}", password_resets::edit);
+        route.post("/reset-password", password_resets::update);
     });
+
+    route
+        .get("/boletas/{alumno}", boletas::show)
+        .middleware(ValidateSignature);
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
 
+        resource!(cuenta::{show}).single();
+        resource!(password::{update}).single();
+        resource!(dispositivos::{destroy}).single();
+        resource!(token::{store, destroy}).single();
+        resource!(bitacora::{index});
+
         resource!(alumnos);
 
-        route.get("/alumnos/{alumno}/calificaciones/create", calificaciones::create);
-        route.post("/alumnos/{alumno}/calificaciones", calificaciones::store);
-        route.get("/calificaciones/{calificacion}/edit", calificaciones::edit);
-        route.put("/calificaciones/{calificacion}", calificaciones::update);
-        route.delete("/calificaciones/{calificacion}", calificaciones::destroy);
+        resource!(alumnos::calificaciones)
+            .shallow()
+            .parameters([("calificaciones", "calificacion")]);
     });
 
     route

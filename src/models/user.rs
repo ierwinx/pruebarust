@@ -1,24 +1,24 @@
-use laravel::auth::{Authenticatable, RememberToken, policy};
+use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, HasOne, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasMany, HasOne, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::Persona;
+use crate::models::{Asignacion, Persona};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
 pub enum Rol {
     Editor,
-    Consulta,
+    Docente,
 }
 
 impl Rol {
     pub fn label(self) -> &'static str {
         match self {
-            Rol::Editor => "Editor",
-            Rol::Consulta => "Solo lectura",
+            Rol::Editor => "Dirección",
+            Rol::Docente => "Docente",
         }
     }
 }
@@ -34,21 +34,16 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// SHA-256 of the API token; the token itself is shown once and never stored.
+    #[serde(skip)]
+    pub api_token: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
     #[has_one]
     pub persona: HasOne<Option<Persona>>,
-}
-
-pub struct AlumnoPolicy;
-
-#[policy]
-impl AlumnoPolicy {
-    /// Covers creating, editing and deleting students and their grades.
-    pub fn manage(user: &User) -> bool {
-        user.rol == Rol::Editor
-    }
+    #[has_many]
+    pub asignaciones: HasMany<Asignacion>,
 }
 
 #[factory(User)]
@@ -58,7 +53,7 @@ impl UserFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<User> {
         create!(User {
             username: fake.unique().email(),
-            rol: Rol::Consulta,
+            rol: Rol::Docente,
             password: "password",
         })
     }
