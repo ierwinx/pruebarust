@@ -2,7 +2,7 @@
 
 Aplicación de control escolar (alumnos, calificaciones, boletas en PDF, bitácora, tokens de API y dispositivos) hecha con **[Laravel for Rust](https://laravel.com/rust/docs)** en el backend e **Inertia + React + TypeScript + Tailwind** en el frontend.
 
-Es la versión en Rust de un mismo proyecto que también existe en Go ([pruebago](../pruebago)), para comparar los dos frameworks con la misma aplicación.
+Es la versión en Rust de un mismo proyecto que también existe en Go ([pruebago](https://github.com/ierwinx/pruebago)), para comparar los dos frameworks con la misma aplicación.
 
 ## Requisitos
 
